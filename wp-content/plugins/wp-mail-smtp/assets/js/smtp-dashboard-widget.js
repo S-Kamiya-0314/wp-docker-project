@@ -5,301 +5,317 @@
  * @since 2.9.0
  */
 
-'use strict';
+"use strict";
 
-var WPMailSMTPDashboardWidget = window.WPMailSMTPDashboardWidget || ( function( document, window, $ ) {
+var WPMailSMTPDashboardWidget =
+  window.WPMailSMTPDashboardWidget ||
+  (function (document, window, $) {
+    /**
+     * Elements reference.
+     *
+     * @since 2.9.0
+     *
+     * @type {object}
+     */
+    var el = {
+      $canvas: $("#wp-mail-smtp-dash-widget-chart"),
+      $settingsBtn: $("#wp-mail-smtp-dash-widget-settings-button"),
+      $dismissBtn: $(".wp-mail-smtp-dash-widget-dismiss-chart-upgrade"),
+      $summaryReportEmailBlock: $(
+        ".wp-mail-smtp-dash-widget-summary-report-email-block",
+      ),
+      $summaryReportEmailDismissBtn: $(
+        ".wp-mail-smtp-dash-widget-summary-report-email-dismiss",
+      ),
+      $summaryReportEmailEnableInput: $(
+        "#wp-mail-smtp-dash-widget-summary-report-email-enable",
+      ),
+      $emailAlertsDismissBtn: $(
+        "#wp-mail-smtp-dash-widget-dismiss-email-alert-block",
+      ),
+    };
 
-	/**
-	 * Elements reference.
-	 *
-	 * @since 2.9.0
-	 *
-	 * @type {object}
-	 */
-	var el = {
-		$canvas                       : $( '#wp-mail-smtp-dash-widget-chart' ),
-		$settingsBtn                  : $( '#wp-mail-smtp-dash-widget-settings-button' ),
-		$dismissBtn                   : $( '.wp-mail-smtp-dash-widget-dismiss-chart-upgrade' ),
-		$summaryReportEmailBlock      : $( '.wp-mail-smtp-dash-widget-summary-report-email-block' ),
-		$summaryReportEmailDismissBtn : $( '.wp-mail-smtp-dash-widget-summary-report-email-dismiss' ),
-		$summaryReportEmailEnableInput: $( '#wp-mail-smtp-dash-widget-summary-report-email-enable' ),
-		$emailAlertsDismissBtn        : $( '#wp-mail-smtp-dash-widget-dismiss-email-alert-block' ),
-	};
+    /**
+     * Chart.js functions and properties.
+     *
+     * @since 2.9.0
+     *
+     * @type {object}
+     */
+    var chart = {
+      /**
+       * Chart.js instance.
+       *
+       * @since 2.9.0
+       */
+      instance: null,
 
-	/**
-	 * Chart.js functions and properties.
-	 *
-	 * @since 2.9.0
-	 *
-	 * @type {object}
-	 */
-	var chart = {
+      /**
+       * Chart.js settings.
+       *
+       * @since 2.9.0
+       */
+      settings: {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: "",
+              data: [],
+              backgroundColor: "rgba(34, 113, 177, 0.15)",
+              borderColor: "rgba(34, 113, 177, 1)",
+              borderWidth: 2,
+              pointRadius: 4,
+              pointBorderWidth: 1,
+              pointBackgroundColor: "rgba(255, 255, 255, 1)",
+            },
+          ],
+        },
+        options: {
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              type: "timeseries",
+              time: {
+                tooltipFormat: "MMM D",
+              },
+              ticks: {
+                beginAtZero: true,
+                source: "labels",
+                padding: 0,
+                minRotation: 25,
+                maxRotation: 25,
+                callback: function (value, index, values) {
+                  const gap = Math.floor(values.length / 7);
 
-		/**
-		 * Chart.js instance.
-		 *
-		 * @since 2.9.0
-		 */
-		instance: null,
+                  if (gap < 1) {
+                    return moment(value).format("MMM D");
+                  }
+                  if ((values.length - index - 1) % gap === 0) {
+                    return moment(value).format("MMM D");
+                  }
+                },
+              },
+            },
+            y: {
+              ticks: {
+                beginAtZero: true,
+                maxTicksLimit: 6,
+                padding: 0,
+                callback: function (value) {
+                  // Make sure the tick value has no decimals.
+                  if (Math.floor(value) === value) {
+                    return value;
+                  }
+                },
+              },
+            },
+          },
+          elements: {
+            line: {
+              tension: 0,
+              fill: true,
+            },
+          },
+          animation: false,
+          plugins: {
+            legend: {
+              display: false,
+            },
+            tooltip: {
+              displayColors: false,
+            },
+          },
+        },
+      },
 
-		/**
-		 * Chart.js settings.
-		 *
-		 * @since 2.9.0
-		 */
-		settings: {
-			type: 'line',
-			data: {
-				labels: [],
-				datasets: [
-					{
-						label: '',
-						data: [],
-						backgroundColor: 'rgba(34, 113, 177, 0.15)',
-						borderColor: 'rgba(34, 113, 177, 1)',
-						borderWidth: 2,
-						pointRadius: 4,
-						pointBorderWidth: 1,
-						pointBackgroundColor: 'rgba(255, 255, 255, 1)',
-					}
-				],
-			},
-			options: {
-				maintainAspectRatio: false,
-				scales: {
-					x: {
-						type: 'timeseries',
-						time: {
-							tooltipFormat: 'MMM D',
-						},
-						ticks: {
-							beginAtZero: true,
-							source: 'labels',
-							padding: 0,
-							minRotation: 25,
-							maxRotation: 25,
-							callback: function( value, index, values ) {
-								const gap = Math.floor( values.length / 7 );
+      /**
+       * Init Chart.js.
+       *
+       * @since 2.9.0
+       */
+      init: function () {
+        var ctx;
 
-								if ( gap < 1 ) {
-									return moment( value ).format( 'MMM D' );
-								}
-								if ( ( values.length - index - 1 ) % gap === 0 ) {
-									return moment( value ).format( 'MMM D' );
-								}
-							},
-						},
-					},
-					y: {
-						ticks: {
-							beginAtZero: true,
-							maxTicksLimit: 6,
-							padding: 0,
-							callback: function( value ) {
+        if (!el.$canvas.length) {
+          return;
+        }
 
-								// Make sure the tick value has no decimals.
-								if ( Math.floor( value ) === value ) {
-									return value;
-								}
-							},
-						},
-					},
-				},
-				elements: {
-					line: {
-						tension: 0,
-						fill: true,
-					},
-				},
-				animation: false,
-				plugins: {
-					legend: {
-						display: false,
-					},
-					tooltip: {
-						displayColors: false,
-					},
-				},
-			},
-		},
+        ctx = el.$canvas[0].getContext("2d");
 
-		/**
-		 * Init Chart.js.
-		 *
-		 * @since 2.9.0
-		 */
-		init: function() {
+        chart.instance = new WPMailSMTPChart(ctx, chart.settings);
 
-			var ctx;
+        chart.updateWithDummyData();
 
-			if ( ! el.$canvas.length ) {
-				return;
-			}
+        chart.instance.update();
+      },
 
-			ctx = el.$canvas[ 0 ].getContext( '2d' );
+      /**
+       * Update Chart.js settings with dummy data.
+       *
+       * @since 2.9.0
+       */
+      updateWithDummyData: function () {
+        var end = moment().startOf("day"),
+          days = 7,
+          data = [55, 45, 34, 45, 32, 55, 65],
+          date,
+          i;
 
-			chart.instance = new WPMailSMTPChart( ctx, chart.settings );
+        for (i = 1; i <= days; i++) {
+          date = end.clone().subtract(i, "days");
 
-			chart.updateWithDummyData();
+          chart.settings.data.labels.push(date);
+          chart.settings.data.datasets[0].data.push({
+            x: date,
+            y: data[i - 1],
+          });
+        }
+      },
+    };
 
-			chart.instance.update();
-		},
+    /**
+     * Public functions and properties.
+     *
+     * @since 2.9.0
+     *
+     * @type {object}
+     */
+    var app = {
+      /**
+       * Publicly accessible Chart.js functions and properties.
+       *
+       * @since 2.9.0
+       */
+      chart: chart,
 
-		/**
-		 * Update Chart.js settings with dummy data.
-		 *
-		 * @since 2.9.0
-		 */
-		updateWithDummyData: function() {
+      /**
+       * Start the engine.
+       *
+       * @since 2.9.0
+       */
+      init: function () {
+        $(app.ready);
+      },
 
-			var end = moment().startOf( 'day' ),
-				days = 7,
-				data = [ 55, 45, 34, 45, 32, 55, 65 ],
-				date,
-				i;
+      /**
+       * Document ready.
+       *
+       * @since 2.9.0
+       */
+      ready: function () {
+        el.$settingsBtn.on("click", function (e) {
+          $(this).toggleClass("open");
+          $(this)
+            .siblings(".wp-mail-smtp-dash-widget-settings-menu")
+            .fadeToggle(200);
+        });
 
-			for ( i = 1; i <= days; i++ ) {
+        el.$dismissBtn.on("click", function (event) {
+          event.preventDefault();
 
-				date = end.clone().subtract( i, 'days' );
+          app.saveWidgetMeta("hide_graph", 1);
+          $(this)
+            .closest(".wp-mail-smtp-dash-widget-chart-block-container")
+            .remove();
+          $("#wp-mail-smtp-dash-widget-upgrade-footer").show();
+        });
 
-				chart.settings.data.labels.push( date );
-				chart.settings.data.datasets[ 0 ].data.push( {
-					x: date,
-					y: data[ i - 1 ],
-				} );
-			}
-		},
-	};
+        // Hide summary report email block on dismiss icon click.
+        el.$summaryReportEmailDismissBtn.on("click", function (event) {
+          event.preventDefault();
 
-	/**
-	 * Public functions and properties.
-	 *
-	 * @since 2.9.0
-	 *
-	 * @type {object}
-	 */
-	var app = {
+          app.saveWidgetMeta("hide_summary_report_email_block", 1);
+          el.$summaryReportEmailBlock.slideUp();
+        });
 
-		/**
-		 * Publicly accessible Chart.js functions and properties.
-		 *
-		 * @since 2.9.0
-		 */
-		chart: chart,
+        // Enable summary report email on checkbox enable.
+        el.$summaryReportEmailEnableInput.on("change", function (event) {
+          event.preventDefault();
 
-		/**
-		 * Start the engine.
-		 *
-		 * @since 2.9.0
-		 */
-		init: function() {
-			$( app.ready );
-		},
+          var $self = $(this),
+            $loader = $self.next("i");
 
-		/**
-		 * Document ready.
-		 *
-		 * @since 2.9.0
-		 */
-		ready: function() {
+          $self.hide();
+          $loader.show();
 
-			el.$settingsBtn.on( 'click', function( e ) {
-				$( this ).toggleClass( 'open' );
-				$( this ).siblings( '.wp-mail-smtp-dash-widget-settings-menu' ).fadeToggle( 200 );
-			} );
+          var data = {
+            _wpnonce: wp_mail_smtp_dashboard_widget.nonce,
+            action:
+              "wp_mail_smtp_" +
+              wp_mail_smtp_dashboard_widget.slug +
+              "_enable_summary_report_email",
+          };
 
-			el.$dismissBtn.on( 'click', function( event ) {
-				event.preventDefault();
+          $.post(ajaxurl, data)
+            .done(function () {
+              el.$summaryReportEmailBlock
+                .find(
+                  ".wp-mail-smtp-dash-widget-summary-report-email-block-setting",
+                )
+                .addClass("hidden");
+              el.$summaryReportEmailBlock
+                .find(
+                  ".wp-mail-smtp-dash-widget-summary-report-email-block-applied",
+                )
+                .removeClass("hidden");
+            })
+            .fail(function () {
+              $self.show();
+              $loader.hide();
+            });
+        });
 
-				app.saveWidgetMeta( 'hide_graph', 1 );
-				$( this ).closest( '.wp-mail-smtp-dash-widget-chart-block-container' ).remove();
-				$( '#wp-mail-smtp-dash-widget-upgrade-footer' ).show();
-			} );
+        // Hide email alerts banner on dismiss icon click.
+        el.$emailAlertsDismissBtn.on("click", function (event) {
+          event.preventDefault();
 
-			// Hide summary report email block on dismiss icon click.
-			el.$summaryReportEmailDismissBtn.on( 'click', function( event ) {
-				event.preventDefault();
+          $("#wp-mail-smtp-dash-widget-email-alerts-education").remove();
+          app.saveWidgetMeta("hide_email_alerts_banner", 1);
+        });
 
-				app.saveWidgetMeta( 'hide_summary_report_email_block', 1 );
-				el.$summaryReportEmailBlock.slideUp();
-			} );
+        chart.init();
+        app.removeOverlay(el.$canvas);
+      },
 
-			// Enable summary report email on checkbox enable.
-			el.$summaryReportEmailEnableInput.on( 'change', function( event ) {
-				event.preventDefault();
+      /**
+       * Save dashboard widget meta in backend.
+       *
+       * @since 2.9.0
+       *
+       * @param {string} meta Meta name to save.
+       * @param {number} value Value to save.
+       */
+      saveWidgetMeta: function (meta, value) {
+        var data = {
+          _wpnonce: wp_mail_smtp_dashboard_widget.nonce,
+          action:
+            "wp_mail_smtp_" +
+            wp_mail_smtp_dashboard_widget.slug +
+            "_save_widget_meta",
+          meta: meta,
+          value: value,
+        };
 
-				var $self = $( this ),
-					$loader = $self.next( 'i' );
+        $.post(ajaxurl, data);
+      },
 
-				$self.hide();
-				$loader.show();
+      /**
+       * Remove an overlay from a widget block containing $el.
+       *
+       * @since 2.9.0
+       *
+       * @param {object} $el jQuery element inside a widget block.
+       */
+      removeOverlay: function ($el) {
+        $el.siblings(".wp-mail-smtp-dash-widget-overlay").remove();
+      },
+    };
 
-				var data = {
-					_wpnonce: wp_mail_smtp_dashboard_widget.nonce,
-					action  : 'wp_mail_smtp_' + wp_mail_smtp_dashboard_widget.slug + '_enable_summary_report_email'
-				};
-
-				$.post( ajaxurl, data )
-					.done( function() {
-						el.$summaryReportEmailBlock.find( '.wp-mail-smtp-dash-widget-summary-report-email-block-setting' )
-							.addClass( 'hidden' );
-						el.$summaryReportEmailBlock.find( '.wp-mail-smtp-dash-widget-summary-report-email-block-applied' )
-							.removeClass( 'hidden' );
-					} )
-					.fail( function() {
-						$self.show();
-						$loader.hide();
-					} );
-			} );
-
-			// Hide email alerts banner on dismiss icon click.
-			el.$emailAlertsDismissBtn.on( 'click', function( event ) {
-				event.preventDefault();
-
-				$( '#wp-mail-smtp-dash-widget-email-alerts-education' ).remove();
-				app.saveWidgetMeta( 'hide_email_alerts_banner', 1 );
-			} );
-
-			chart.init();
-			app.removeOverlay( el.$canvas );
-		},
-
-		/**
-		 * Save dashboard widget meta in backend.
-		 *
-		 * @since 2.9.0
-		 *
-		 * @param {string} meta Meta name to save.
-		 * @param {number} value Value to save.
-		 */
-		saveWidgetMeta: function( meta, value ) {
-
-			var data = {
-				_wpnonce: wp_mail_smtp_dashboard_widget.nonce,
-				action  : 'wp_mail_smtp_' + wp_mail_smtp_dashboard_widget.slug + '_save_widget_meta',
-				meta    : meta,
-				value   : value,
-			};
-
-			$.post( ajaxurl, data );
-		},
-
-		/**
-		 * Remove an overlay from a widget block containing $el.
-		 *
-		 * @since 2.9.0
-		 *
-		 * @param {object} $el jQuery element inside a widget block.
-		 */
-		removeOverlay: function( $el ) {
-			$el.siblings( '.wp-mail-smtp-dash-widget-overlay' ).remove();
-		},
-	};
-
-	// Provide access to public functions/properties.
-	return app;
-
-}( document, window, jQuery ) );
+    // Provide access to public functions/properties.
+    return app;
+  })(document, window, jQuery);
 
 // Initialize.
 WPMailSMTPDashboardWidget.init();

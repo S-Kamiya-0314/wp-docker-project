@@ -1,0 +1,156 @@
+section.treatment h2 {
+  text-align: left;
+  color: #124b80;
+  margin-bottom: 1rem;
+}
+
+section.treatment h3 {
+  font-family: 'Noto Serif JP';
+  font-size: 1.2rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 150%;
+  color: #124b80;
+  margin-bottom: 0.5rem;
+}
+
+section.treatment p {
+  margin-bottom: 1rem;
+}
+
+section.treatment .mt1 {
+  margin-top: 1rem;
+}
+
+section.treatment .mt1_5 {
+  margin-top: 1.5rem;
+}
+
+section.treatment p:last-child {
+  margin-bottom: 0;
+}
+
+section.treatment .content {
+  margin-bottom: 2.5rem;
+}
+
+section.treatment .flex_box {
+  gap: 2rem;
+}
+
+section.treatment .flex_box img {
+  width: 50%;
+}
+
+section.treatment .symptoms {
+  background: #f7f5ef;
+  padding: 2rem;
+}
+
+section.treatment .symptoms a {
+  color: #124b80;
+  font-weight: 500;
+  line-height: 120%;
+  text-decoration-line: underline;
+}
+
+section.treatment ul {
+  margin-bottom: 1rem;
+}
+
+section.treatment .symptoms ul {
+  margin-bottom: 0;
+}
+
+section.treatment ul li {
+  margin-bottom: 0.5rem;
+  position: relative;
+  padding-left: 1rem;
+}
+
+section.treatment ul li::before {
+  content: '・';
+  display: block;
+  position: absolute;
+  left: -0.3rem;
+}
+
+section.treatment ul li:last-child {
+  margin-bottom: 0;
+}
+
+section.treatment .faq dl {
+  background: #f7f5ef;
+  padding: 1rem;
+  margin-bottom: 2rem;
+}
+
+section.treatment .faq dl:last-child {
+  margin-bottom: 0;
+}
+
+section.treatment .faq dl dt,
+section.treatment .faq dl dd {
+  display: flex;
+  align-items: baseline;
+}
+
+section.treatment .faq dl dt {
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid #222;
+  font-weight: 600;
+}
+
+section.treatment .faq dl dt::before {
+  content: 'Q.';
+  font-family: 'Noto Serif JP';
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #6699b7;
+  width: 2em;
+  height: 2em;
+}
+
+section.treatment .faq dl dd::before {
+  content: 'A.';
+  font-family: 'Noto Serif JP';
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #d65556;
+  width: 2em;
+  height: 2em;
+}
+
+section.treatment table {
+  border-collapse: collapse;
+}
+
+section.treatment table th,
+section.treatment table td {
+  border: solid 1px;
+  padding: 0.5rem;
+  font-weight: normal;
+}
+
+section.treatment table tr:first-child th,
+section.treatment table th:first-child {
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media screen and (430px > width) {
+  section.treatment .flex_box img {
+    width: 100%;
+  }
+  section.treatment .symptoms {
+    padding: 2rem 1rem;
+  }
+}

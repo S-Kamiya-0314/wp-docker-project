@@ -1,5 +1,4 @@
-HTML To Markdown for PHP
-========================
+# HTML To Markdown for PHP
 
 [![Latest Version](https://img.shields.io/packagist/v/league/html-to-markdown.svg?style=flat-square)](https://packagist.org/packages/league/html-to-markdown)
 [![Software License](http://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE)
@@ -10,17 +9,15 @@ HTML To Markdown for PHP
 
 Library which converts HTML to [Markdown](http://daringfireball.net/projects/markdown/) for your sanity and convenience.
 
-
 **Requires**: PHP 7.2+
 
 **Lead Developer**: [@colinodell](http://twitter.com/colinodell)
 
 **Original Author**: [@nickcernis](http://twitter.com/nickcernis)
 
-
 ### Why convert HTML to Markdown?
 
-*"What alchemy is this?"* you mutter. *"I can see why you'd convert [Markdown to HTML](https://github.com/thephpleague/commonmark),"* you continue, already labouring the question somewhat, *"but why go the other way?"*
+_"What alchemy is this?"_ you mutter. _"I can see why you'd convert [Markdown to HTML](https://github.com/thephpleague/commonmark),"_ you continue, already labouring the question somewhat, _"but why go the other way?"_
 
 Typically you would convert HTML to Markdown if:
 
@@ -204,9 +201,9 @@ $markdown = $converter->convert($html);
 
 - Setext (underlined) headers are the default for H1 and H2. If you prefer the ATX style for H1 and H2 (# Header 1 and ## Header 2), set `header_style` to 'atx' in the options array when you instantiate the object:
 
-    `$converter = new HtmlConverter(array('header_style'=>'atx'));`
+  `$converter = new HtmlConverter(array('header_style'=>'atx'));`
 
-     Headers of H3 priority and lower always use atx style.
+  Headers of H3 priority and lower always use atx style.
 
 - Links and images are referenced inline. Footnote references (where image src and anchor href attributes are listed in the footnotes) are not used.
 - Blockquotes aren't line wrapped – it makes the converted Markdown easier to edit.
@@ -234,9 +231,9 @@ HTML To Markdown creates a DOMDocument from the supplied HTML, walks through the
 
 Use one of these great libraries:
 
- - [league/commonmark](https://github.com/thephpleague/commonmark) (recommended)
- - [cebe/markdown](https://github.com/cebe/markdown)
- - [PHP Markdown](https://michelf.ca/projects/php-markdown/)
- - [Parsedown](https://github.com/erusev/parsedown)
+- [league/commonmark](https://github.com/thephpleague/commonmark) (recommended)
+- [cebe/markdown](https://github.com/cebe/markdown)
+- [PHP Markdown](https://michelf.ca/projects/php-markdown/)
+- [Parsedown](https://github.com/erusev/parsedown)
 
 No guarantees about the Elvish, though.

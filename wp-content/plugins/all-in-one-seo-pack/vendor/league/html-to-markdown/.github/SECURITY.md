@@ -2,9 +2,9 @@
 
 ## Supported Versions
 
-When a new **minor** version (`5.x`) is released, the previous one will continue to receive security and bug fixes for *at least* 3 months.
+When a new **minor** version (`5.x`) is released, the previous one will continue to receive security and bug fixes for _at least_ 3 months.
 
-When a new **major** version is released (`4.0`, `5.0`, etc), the previous one will receive bug fixes for *at least* 3 months and security updates for 6 months after that new release comes out.
+When a new **major** version is released (`4.0`, `5.0`, etc), the previous one will receive bug fixes for _at least_ 3 months and security updates for 6 months after that new release comes out.
 
 (This policy may change in the future and exceptions may be made on a case-by-case basis.)
 

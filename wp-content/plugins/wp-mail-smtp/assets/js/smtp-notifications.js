@@ -6,180 +6,181 @@
  * @since 2.3.0
  */
 
-'use strict';
+"use strict";
 
-var WPMailSMTPAdminNotifications = window.WPMailSMTPAdminNotifications || ( function( document, window, $ ) {
+var WPMailSMTPAdminNotifications =
+  window.WPMailSMTPAdminNotifications ||
+  (function (document, window, $) {
+    /**
+     * Elements holder.
+     *
+     * @since 2.3.0
+     *
+     * @type {object}
+     */
+    var el = {
+      $notifications: $("#wp-mail-smtp-notifications"),
+      $nextButton: $("#wp-mail-smtp-notifications .navigation .next"),
+      $prevButton: $("#wp-mail-smtp-notifications .navigation .prev"),
+      $adminBarCounter: $(
+        "#wp-admin-bar-wp-mail-smtp-menu .wp-mail-smtp-admin-bar-menu-notification-counter",
+      ),
+    };
 
-	/**
-	 * Elements holder.
-	 *
-	 * @since 2.3.0
-	 *
-	 * @type {object}
-	 */
-	var el = {
-		$notifications:    $( '#wp-mail-smtp-notifications' ),
-		$nextButton:       $( '#wp-mail-smtp-notifications .navigation .next' ),
-		$prevButton:       $( '#wp-mail-smtp-notifications .navigation .prev' ),
-		$adminBarCounter:  $( '#wp-admin-bar-wp-mail-smtp-menu .wp-mail-smtp-admin-bar-menu-notification-counter' ),
-	};
+    /**
+     * Public functions and properties.
+     *
+     * @since 2.3.0
+     *
+     * @type {object}
+     */
+    var app = {
+      /**
+       * Start the engine.
+       *
+       * @since 2.3.0
+       */
+      init: function () {
+        $(app.ready);
+      },
 
-	/**
-	 * Public functions and properties.
-	 *
-	 * @since 2.3.0
-	 *
-	 * @type {object}
-	 */
-	var app = {
+      /**
+       * Document ready.
+       *
+       * @since 2.3.0
+       */
+      ready: function () {
+        app.updateNavigation();
+        app.events();
+      },
 
-		/**
-		 * Start the engine.
-		 *
-		 * @since 2.3.0
-		 */
-		init: function() {
+      /**
+       * Register JS events.
+       *
+       * @since 2.3.0
+       */
+      events: function () {
+        el.$notifications
+          .on("click", ".dismiss", app.dismiss)
+          .on("click", ".next", app.navNext)
+          .on("click", ".prev", app.navPrev);
+      },
 
-			$( app.ready );
-		},
+      /**
+       * Click on the Dismiss notification button.
+       *
+       * @since 2.3.0
+       *
+       * @param {object} event Event object.
+       */
+      dismiss: function (event) {
+        if (el.$currentMessage.length === 0) {
+          return;
+        }
 
-		/**
-		 * Document ready.
-		 *
-		 * @since 2.3.0
-		 */
-		ready: function() {
+        // AJAX call - update option.
+        var data = {
+          action: "wp_mail_smtp_notification_dismiss",
+          nonce: wp_mail_smtp.nonce,
+          id: el.$currentMessage.data("message-id"),
+        };
 
-			app.updateNavigation();
-			app.events();
-		},
+        $.post(ajaxurl, data, function (response) {
+          if (!response.success) {
+            return;
+          }
 
-		/**
-		 * Register JS events.
-		 *
-		 * @since 2.3.0
-		 */
-		events: function() {
+          // Update counter.
+          var count = parseInt(el.$adminBarCounter.text(), 10);
+          if (count > 1) {
+            --count;
+            el.$adminBarCounter.html("<span>" + count + "</span>");
+          } else {
+            el.$adminBarCounter.remove();
+          }
 
-			el.$notifications
-				.on( 'click', '.dismiss', app.dismiss )
-				.on( 'click', '.next', app.navNext )
-				.on( 'click', '.prev', app.navPrev );
-		},
+          // Remove notification.
+          var $nextMessage =
+            el.$nextMessage.length < 1 ? el.$prevMessage : el.$nextMessage;
 
-		/**
-		 * Click on the Dismiss notification button.
-		 *
-		 * @since 2.3.0
-		 *
-		 * @param {object} event Event object.
-		 */
-		dismiss: function( event ) {
+          if ($nextMessage.length === 0) {
+            el.$notifications.remove();
+          } else {
+            el.$currentMessage.remove();
+            $nextMessage.addClass("current");
+            app.updateNavigation();
+          }
+        });
+      },
 
-			if ( el.$currentMessage.length === 0 ) {
-				return;
-			}
+      /**
+       * Click on the Next notification button.
+       *
+       * @since 2.3.0
+       *
+       * @param {object} event Event object.
+       */
+      navNext: function (event) {
+        if (el.$nextButton.hasClass("disabled")) {
+          return;
+        }
 
-			// AJAX call - update option.
-			var data = {
-				action: 'wp_mail_smtp_notification_dismiss',
-				nonce: wp_mail_smtp.nonce,
-				id: el.$currentMessage.data( 'message-id' ),
-			};
+        el.$currentMessage.removeClass("current");
+        el.$nextMessage.addClass("current");
 
-			$.post( ajaxurl, data, function( response ) {
-				if ( ! response.success ) {
-					return;
-				}
+        app.updateNavigation();
+      },
 
-				// Update counter.
-				var count = parseInt( el.$adminBarCounter.text(), 10 );
-				if ( count > 1 ) {
-					--count;
-					el.$adminBarCounter.html( '<span>' + count + '</span>' );
-				} else {
-					el.$adminBarCounter.remove();
-				}
+      /**
+       * Click on the Previous notification button.
+       *
+       * @since 2.3.0
+       *
+       * @param {object} event Event object.
+       */
+      navPrev: function (event) {
+        if (el.$prevButton.hasClass("disabled")) {
+          return;
+        }
 
-				// Remove notification.
-				var $nextMessage = el.$nextMessage.length < 1 ? el.$prevMessage : el.$nextMessage;
+        el.$currentMessage.removeClass("current");
+        el.$prevMessage.addClass("current");
 
-				if ( $nextMessage.length === 0 ) {
-					el.$notifications.remove();
-				} else {
-					el.$currentMessage.remove();
-					$nextMessage.addClass( 'current' );
-					app.updateNavigation();
-				}
-			} );
-		},
+        app.updateNavigation();
+      },
 
-		/**
-		 * Click on the Next notification button.
-		 *
-		 * @since 2.3.0
-		 *
-		 * @param {object} event Event object.
-		 */
-		navNext: function( event ) {
+      /**
+       * Update navigation buttons.
+       *
+       * @since 2.3.0
+       */
+      updateNavigation: function () {
+        el.$currentMessage = el.$notifications.find(
+          ".wp-mail-smtp-notifications-message.current",
+        );
+        el.$nextMessage = el.$currentMessage.next(
+          ".wp-mail-smtp-notifications-message",
+        );
+        el.$prevMessage = el.$currentMessage.prev(
+          ".wp-mail-smtp-notifications-message",
+        );
 
-			if ( el.$nextButton.hasClass( 'disabled' ) ) {
-				return;
-			}
+        if (el.$nextMessage.length === 0) {
+          el.$nextButton.addClass("disabled");
+        } else {
+          el.$nextButton.removeClass("disabled");
+        }
 
-			el.$currentMessage.removeClass( 'current' );
-			el.$nextMessage.addClass( 'current' );
+        if (el.$prevMessage.length === 0) {
+          el.$prevButton.addClass("disabled");
+        } else {
+          el.$prevButton.removeClass("disabled");
+        }
+      },
+    };
 
-			app.updateNavigation();
-		},
-
-		/**
-		 * Click on the Previous notification button.
-		 *
-		 * @since 2.3.0
-		 *
-		 * @param {object} event Event object.
-		 */
-		navPrev: function( event ) {
-
-			if ( el.$prevButton.hasClass( 'disabled' ) ) {
-				return;
-			}
-
-			el.$currentMessage.removeClass( 'current' );
-			el.$prevMessage.addClass( 'current' );
-
-			app.updateNavigation();
-		},
-
-		/**
-		 * Update navigation buttons.
-		 *
-		 * @since 2.3.0
-		 */
-		updateNavigation: function() {
-
-			el.$currentMessage = el.$notifications.find( '.wp-mail-smtp-notifications-message.current' );
-			el.$nextMessage = el.$currentMessage.next( '.wp-mail-smtp-notifications-message' );
-			el.$prevMessage = el.$currentMessage.prev( '.wp-mail-smtp-notifications-message' );
-
-			if ( el.$nextMessage.length === 0 ) {
-				el.$nextButton.addClass( 'disabled' );
-			} else {
-				el.$nextButton.removeClass( 'disabled' );
-			}
-
-			if ( el.$prevMessage.length === 0 ) {
-				el.$prevButton.addClass( 'disabled' );
-			} else {
-				el.$prevButton.removeClass( 'disabled' );
-			}
-		},
-	};
-
-	return app;
-
-}( document, window, jQuery ) );
+    return app;
+  })(document, window, jQuery);
 
 // Initialize.
 WPMailSMTPAdminNotifications.init();

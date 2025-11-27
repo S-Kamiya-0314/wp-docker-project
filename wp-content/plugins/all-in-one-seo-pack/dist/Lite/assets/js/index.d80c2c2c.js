@@ -1,1 +1,2 @@
-const o=n=>n;export{o as l};
+const o = (n) => n;
+export { o as l };

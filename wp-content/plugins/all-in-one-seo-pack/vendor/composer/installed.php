@@ -3,7 +3,7 @@
         'name' => 'awesomemotive/all-in-one-seo-pack-pro',
         'pretty_version' => 'dev-develop',
         'version' => 'dev-develop',
-        'reference' => 'b7ec745bf9349f233574a129bd63a9a6e44dae87',
+        'reference' => '6d5a09626417c2c2fb71e45df34f1dd37c11fc6f',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'awesomemotive/all-in-one-seo-pack-pro' => array(
             'pretty_version' => 'dev-develop',
             'version' => 'dev-develop',
-            'reference' => 'b7ec745bf9349f233574a129bd63a9a6e44dae87',
+            'reference' => '6d5a09626417c2c2fb71e45df34f1dd37c11fc6f',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
